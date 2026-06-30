@@ -1,0 +1,241 @@
+// Authentication & User Management
+
+users[color:blue,icon:user]{
+  id bigint [pk]
+  full_name varchar
+  email varchar [unique]
+  password varchar
+  profile_image varchar
+  status enum('active','inactive','banned')
+  email_verified_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+roles[color:blue,icon:shield]{
+  id bigint [pk]
+  role_name varchar
+  description text
+}
+
+permissions[color:blue,icon:lock]{
+  id bigint [pk]
+  permission_name varchar
+  description text
+}
+
+role_user[color:blue,icon:users]{
+  id bigint [pk]
+  user_id bigint [fk]
+  role_id bigint [fk]
+}
+
+permission_role[color:blue,icon:key]{
+  id bigint [pk]
+  permission_id bigint [fk]
+  role_id bigint [fk]
+}
+
+// Institution Management
+
+institutions[color:orange,icon:school]{
+  id bigint [pk]
+  institution_name varchar
+  website varchar
+  country varchar
+  description text
+  created_at timestamp
+}
+
+// Course Catalog
+
+categories[color:green,icon:folder]{
+  id bigint [pk]
+  category_name varchar
+  description text
+}
+
+courses[color:green,icon:book]{
+  id bigint [pk]
+  institution_id bigint [fk]
+  category_id bigint [fk]
+  instructor_id bigint [fk]
+  title varchar
+  short_description text
+  level enum('Beginner','Intermediate','Advanced')
+  language varchar
+  duration_weeks int
+  created_at timestamp
+}
+
+// Learning Content
+
+course_sections[color:green,icon:list]{
+  id bigint [pk]
+  course_id bigint [fk]
+  title varchar
+  order_no int
+}
+
+lessons[color:green,icon:play]{
+  id bigint [pk]
+  section_id bigint [fk]
+  title varchar
+  video_url varchar
+  content text
+  duration int
+}
+
+resources[color:green,icon:file]{
+  id bigint [pk]
+  lesson_id bigint [fk]
+  file_name varchar
+  file_path varchar
+}
+
+// Enrollment & Progress Tracking
+
+enrollments[color:teal,icon:user-plus]{
+  id bigint [pk]
+  user_id bigint [fk]
+  course_id bigint [fk]
+  enrollment_type enum('Audit','Verified')
+  progress_percentage float
+  enrolled_at timestamp
+}
+
+lesson_progress[color:teal,icon:activity]{
+  id bigint [pk]
+  user_id bigint [fk]
+  lesson_id bigint [fk]
+  completed boolean
+  watched_duration int
+}
+
+// Assessment & Grading
+
+assessments[color:yellow,icon:help-circle]{
+  id bigint [pk]
+  course_id bigint [fk]
+  title varchar
+  assessment_type enum('Quiz','Assignment','Peer Review')
+  total_marks int
+  passing_marks int
+}
+
+submissions[color:yellow,icon:file-text]{
+  id bigint [pk]
+  assessment_id bigint [fk]
+  user_id bigint [fk]
+  score float
+  feedback text
+  submitted_at timestamp
+}
+
+// Certificate Module
+
+certificates[color:gold,icon:award]{
+  id bigint [pk]
+  user_id bigint [fk]
+  course_id bigint [fk]
+  certificate_code varchar
+  issue_date timestamp
+  verification_status boolean
+}
+
+// Program Management
+
+programs[color:purple,icon:graduation-cap]{
+  id bigint [pk]
+  institution_id bigint [fk]
+  program_name varchar
+  program_type enum(
+    'Professional Certificate',
+    'MicroMasters',
+    'Degree',
+    'Executive Education'
+  )
+}
+
+// Payment & Financial Aid
+
+payments[color:purple,icon:credit-card]{
+  id bigint [pk]
+  user_id bigint [fk]
+  course_id bigint [fk]
+  amount decimal(10,2)
+  payment_status enum('Pending','Paid','Failed')
+  transaction_id varchar
+  paid_at timestamp
+}
+
+financial_aid[color:purple,icon:dollar-sign]{
+  id bigint [pk]
+  user_id bigint [fk]
+  course_id bigint [fk]
+  application_status enum('Pending','Approved','Rejected')
+  submitted_at timestamp
+}
+
+// Discussion Forum
+
+discussion_posts[color:brown,icon:message-square]{
+  id bigint [pk]
+  course_id bigint [fk]
+  user_id bigint [fk]
+  post_content text
+  created_at timestamp
+}
+
+// Notifications
+
+notifications[color:cyan,icon:bell]{
+  id bigint [pk]
+  user_id bigint [fk]
+  title varchar
+  message text
+  is_read boolean
+  created_at timestamp
+}
+
+// Relationships
+
+users.id < role_user.user_id
+roles.id < role_user.role_id
+
+permissions.id < permission_role.permission_id
+roles.id < permission_role.role_id
+
+institutions.id < courses.institution_id
+institutions.id < programs.institution_id
+
+categories.id < courses.category_id
+users.id < courses.instructor_id
+
+courses.id < course_sections.course_id
+course_sections.id < lessons.section_id
+lessons.id < resources.lesson_id
+
+users.id < enrollments.user_id
+courses.id < enrollments.course_id
+
+users.id < lesson_progress.user_id
+lessons.id < lesson_progress.lesson_id
+
+courses.id < assessments.course_id
+assessments.id < submissions.assessment_id
+users.id < submissions.user_id
+
+users.id < certificates.user_id
+courses.id < certificates.course_id
+
+users.id < payments.user_id
+courses.id < payments.course_id
+
+users.id < financial_aid.user_id
+courses.id < financial_aid.course_id
+
+users.id < discussion_posts.user_id
+courses.id < discussion_posts.course_id
+
+users.id < notifications.user_id
